@@ -369,7 +369,11 @@ class TestFSAttachment(TestFSAttachmentCommon):
         self.assertEqual(os.listdir(self.temp_dir), [])
         # we decide to force the storage in the filestore
         self.temp_backend.use_as_default_for_attachments = True
+        # Do not migrate unrelated demo invoice attachments protected by audit trails.
         with (
+            mock.patch.object(
+                type(self.ir_attachment_model), "search", return_value=attachment
+            ),
             mock.patch.object(self.env.cr, "commit"),
             mock.patch(
                 "odoo.addons.fs_attachment.models.ir_attachment.clean_fs"
@@ -394,7 +398,11 @@ class TestFSAttachment(TestFSAttachmentCommon):
         Path(fs_path).unlink()
         # we decide to force the storage in the filestore
         self.temp_backend.use_as_default_for_attachments = True
+        # Do not migrate unrelated demo invoice attachments protected by audit trails.
         with (
+            mock.patch.object(
+                type(self.ir_attachment_model), "search", return_value=attachment
+            ),
             mock.patch.object(self.env.cr, "commit"),
             mock.patch("odoo.addons.fs_attachment.models.ir_attachment.clean_fs"),
         ):
