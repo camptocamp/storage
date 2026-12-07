@@ -3,6 +3,7 @@
 import os
 import shutil
 import tempfile
+from uuid import uuid4
 
 from odoo.fields import Command
 from odoo.tests.common import TransactionCase
@@ -47,7 +48,7 @@ class TestFSAttachmentCommon(TransactionCase):
             .create(
                 {
                     "name": "Test User",
-                    "login": "demo",
+                    "login": f"fs_attachment_{uuid4().hex}",
                     "password": "demo",
                     "email": "test@yourcompany.com",
                     "company_id": cls.env.ref("base.main_company").id,
