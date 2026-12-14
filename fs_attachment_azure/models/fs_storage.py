@@ -5,6 +5,7 @@
 import datetime
 
 import fsspec.asyn
+from adlfs import AzureBlobFileSystem
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -96,9 +97,7 @@ class FsStorage(models.Model):
     def is_azure_storage(self):
         """Check if the storage is an Azure storage."""
         self.ensure_one()
-        fs = self._get_root_filesystem(self.fs)
-        protocol = getattr(fs, "protocol", [])
-        return self.protocol in protocol
+        return isinstance(self._get_root_filesystem(), AzureBlobFileSystem)
 
     @api.model
     def _azure_call_synchronous(self, azure_client_function, *args, **kwargs):

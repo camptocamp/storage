@@ -128,6 +128,22 @@ class TestFSAttachementAzure(TestFSAttachmentAzureCommon):
             }
         )
 
+    def test_is_azure_storage(self):
+        """An "az" storage is Azure, although adlfs registers itself as "abfs"."""
+        with patch.object(AzureBlobFileSystem, "do_connect", _fake_do_connect_identity):
+            self.assertTrue(self.azure_backend.is_azure_storage)
+        memory_backend = self.env["fs.storage"].create(
+            {"name": "Memory Storage", "protocol": "memory", "code": "memory"}
+        )
+        self.assertFalse(memory_backend.is_azure_storage)
+
+    def test_fs_use_x_sendfile_azure(self):
+        """Azure attachments are served with X-Accel-Redirect when enabled."""
+        with patch.object(AzureBlobFileSystem, "do_connect", _fake_do_connect_identity):
+            self.assertFalse(self.fake_attachment_azure._fs_use_x_sendfile())
+            self.azure_backend.use_x_sendfile_to_serve_internal_url = True
+            self.assertTrue(self.fake_attachment_azure._fs_use_x_sendfile())
+
     def test_get_x_sendfile_path_azure(self):
         """Test the X-Accel-Redirect path generation."""
         with patch.object(AzureBlobFileSystem, "do_connect", _fake_do_connect_identity):
